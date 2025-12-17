@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Port Authority - Integrated System Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 25px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo-section h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .logo-section p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .system-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .system-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .system-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            color: #333;
+            font-weight: 700;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-pending {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .data-table th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .notification {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .notification.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo-section">
+                    <h1>🚢 Port Authority Management System</h1>
+                    <p>Integrated Enterprise System - VDSS | CMTS | PFAS</p>
+                </div>
+                <div class="user-info">
+                    <div>
+                        <div style="font-weight: 600; color: #333;">Admin User</div>
+                        <div style="font-size: 12px; color: #666;">System Administrator</div>
+                    </div>
+                    <div class="user-avatar">AU</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="notification" id="notification">
+            Operation completed successfully!
+        </div>
+
+        <div class="system-tabs">
+            <button class="tab-btn active" onclick="switchSystem('vdss')">VDSS - Vessel Dispatch & Scheduling</button>
+            <button class="tab-btn" onclick="switchSystem('cmts')">CMTS - Cargo Management & Tracking</button>
+            <button class="tab-btn" onclick="switchSystem('pfas')">PFAS - Port Facilities Administration</button>
+        </div>
+
+        <!-- VDSS System -->
+        <div id="vdss" class="system-content active">
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h3>📊 Vessel Overview</h3>
+                    <div class="stat-item">
+                        <span class="stat-label">Total Vessels</span>
+                        <span class="stat-value">24</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Active Dispatches</span>
+                        <span class="stat-value">8</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Scheduled Today</span>
+                        <span class="stat-value">12</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">In Port</span>
+                        <span class="stat-value">6</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>🚢 Recent Vessel Activity</h3>
+                    <div class="stat-item">
+                        <span class="stat-label">MV Ocean Pride</span>
+                        <span class="status-badge status-active">Docked</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">MV Pacific Star</span>
+                        <span class="status-badge status-warning">Departing</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">MV Horizon Wave</span>
+                        <span class="status-badge status-pending">Scheduled</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">MV Cargo Master</span>
+                        <span class="status-badge status-active">Loading</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>⏰ Today's Schedule</h3>
+                    <div class="stat-item">
+                        <span class="stat-label">08:00 - Arrival</span>
+                        <span class="stat-value">MV Sea Lion</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">10:30 - Departure</span>
+                        <span class="stat-value">MV Blue Whale</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">14:00 - Arrival</span>
+                        <span class="stat-value">MV Golden Bay</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">16:45 - Departure</span>
+                        <span class="stat-value">MV Storm King</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🔧 Vessel Management Actions</h3>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="showNotification('Vessel dispatch form opened')">New Dispatch</button>
+                    <button class="btn btn-primary" onclick="showNotification('Schedule updated successfully')">Update Schedule</button>
+                    <button class="btn btn-secondary" onclick="showNotification('Generating vessel report')">Generate Report</button>
+                    <button class="btn btn-secondary" onclick="showNotification('Viewing vessel history')">View History</button>
+                </div>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Vessel ID</th>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>ETD/ETA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>VSL-001</td>
+                            <td>MV Ocean Pride</td>
+                            <td>Container</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                            <td>Dec 17, 18:00</td>
+                        </tr>
+                        <tr>
+                            <td>VSL-002</td>
+                            <td>MV Pacific Star</td>
+                            <td>Bulk Carrier</td>
+                            <td><span class="status-badge status-warning">Departing</span></td>
+                            <td>Dec 17, 14:30</td>
+                        </tr>
+                        <tr>
+                            <td>VSL-003</td>
+                            <td>MV Horizon Wave</td>
+                            <td>Tanker</td>
+                            <td><span class="status-badge status-pending">Scheduled</span></td>
+                            <td>Dec 18, 09:00</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- CMTS System -->
+        <div id="cmts" class="system-content">
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h3>📦 Cargo Statistics</h3>
+                    <div class="stat-item">
+                        <span class="stat-label">Total Containers</span>
+                        <span class="stat-value">1,542</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">In Transit</span>
+                        <span class="stat-value">387</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Delivered Today</span>
+                        <span class="stat-value">92</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Pending Clearance</span>
+                        <span class="stat-value">45</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>🎯 Tracking Status</h3>
+                    <div class="stat-item">
+                        <span class="stat-label">CONT-8821</span>
+                        <span class="status-badge status-active">In Storage</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">CONT-8822</span>
+                        <span class="status-badge status-warning">Loading</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">CONT-8823</span>
+                        <span class="status-badge status-pending">Customs</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">CONT-8824</span>
+                        <span class="status-badge status-active">Delivered</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>📊 Weekly Summary</h3>
+                    <div class="stat-item">
+                        <span class="stat-label">Mon - Processed</span>
+                        <span class="stat-value">156</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Tue - Processed</span>
+                        <span class="stat-value">182</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Wed - Processed</span>
+                        <span class="stat-value">175</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Thu - In Progress</span>
+                        <span class="stat-value">92</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🔍 Cargo Tracking & Management</h3>
+                <div class="form-group">
+                    <label>Search by Container ID or Bill of Lading</label>
+                    <input type="text" placeholder="Enter container ID (e.g., CONT-8821)">
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="showNotification('Searching cargo records')">Track Cargo</button>
+                    <button class="btn btn-primary" onclick="showNotification('New cargo entry created')">Register Cargo</button>
+                    <button class="btn btn-secondary" onclick="showNotification('Updating cargo status')">Update Status</button>
+                    <button class="btn btn-secondary" onclick="showNotification('Exporting cargo manifest')">Export Manifest</button>
+                </div>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Container ID</th>
+                            <th>Origin</th>
+                            <th>Destination</th>
+                            <th>Weight (tons)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>CONT-8821</td>
+                            <td>Singapore</td>
+                            <td>Manila</td>
+                            <td>18.5</td>
+                            <td><span class="status-badge status-active">In Storage</span></td>
+                        </tr>
+                        <tr>
+                            <td>CONT-8822</td>
+                            <td>Tokyo</td>
+                            <td>Cebu</td>
+                            <td>22.3</td>
+                            <td><span class="status-badge status-warning">Loading</span></td>
+                        </tr>
+                        <tr>
+                            <td>CONT-8823</td>
+                            <td>Shanghai</td>
+                            <td>Davao</td>
+                            <td>15.8</td>
+                            <td><span class="status-badge status-pending">Customs</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- PFAS System -->
+        <div id="pfas" class="system-content">
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h3>🏢 Facility Overview</h3>
+                    <div class="stat-item">
+                        <span class="stat-label">Total Berths</span>
+                        <span class="stat-value">12</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Occupied</span>
+                        <span class="stat-value">8</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Warehouses</span>
+                        <span class="stat-value">6</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Utilization Rate</span>
+                        <span class="stat-value">67%</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>⚙️ Equipment Status</h3>
+                    <div class="stat-item">
+                        <span class="stat-label">Cranes</span>
+                        <span class="stat-value">8/10 <span class="status-badge status-active">Operational</span></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Forklifts</span>
+                        <span class="stat-value">15/18 <span class="status-badge status-active">Operational</span></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Trucks</span>
+                        <span class="stat-value">22/25 <span class="status-badge status-active">Operational</span></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Maintenance</span>
+                        <span class="stat-value">5 <span class="status-badge status-warning">In Service</span></span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>👥 Personnel On-Duty</h3>
+                    <div class="stat-item">
+                        <span class="stat-label">Operations</span>
+                        <span class="stat-value">45</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Security</span>
+                        <span class="stat-value">18</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Administration</span>
+                        <span class="stat-value">12</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Maintenance</span>
+                        <span class="stat-value">8</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🗓️ Facility Booking & Management</h3>
+                
+                <div class="form-group">
+                    <label>Facility Type</label>
+                    <select>
+                        <option>Select Facility</option>
+                        <option>Berth</option>
+                        <option>Warehouse</option>
+                        <option>Storage Yard</option>
+                        <option>Equipment</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Booking Date & Time</label>
+                    <input type="datetime-local">
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="showNotification('Facility booking created')">Book Facility</button>
+                    <button class="btn btn-primary" onclick="showNotification('Maintenance scheduled')">Schedule Maintenance</button>
+                    <button class="btn btn-secondary" onclick="showNotification('Viewing facility report')">View Reports</button>
+                    <button class="btn btn-secondary" onclick="showNotification('Updating facility status')">Update Status</button>
+                </div>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Facility ID</th>
+                            <th>Type</th>
+                            <th>Capacity</th>
+                            <th>Current Use</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>BERTH-01</td>
+                            <td>Deep Sea Berth</td>
+                            <td>1 Vessel</td>
+                            <td>MV Ocean Pride</td>
+                            <td><span class="status-badge status-active">Occupied</span></td>
+                        </tr>
+                        <tr>
+                            <td>WH-03</td>
+                            <td>Warehouse</td>
+                            <td>5000 m²</td>
+                            <td>3200 m² (64%)</td>
+                            <td><span class="status-badge status-active">Operational</span></td>
+                        </tr>
+                        <tr>
+                            <td>CRANE-05</td>
+                            <td>Gantry Crane</td>
+                            <td>65 tons</td>
+                            <td>Idle</td>
+                            <td><span class="status-badge status-warning">Maintenance</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchSystem(systemId) {
+            const tabs = document.querySelectorAll('.tab-btn');
+            const contents = document.querySelectorAll('.system-content');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            contents.forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(systemId).classList.add('active');
+        }
+
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
